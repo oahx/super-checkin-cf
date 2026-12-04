@@ -42,15 +42,18 @@ npx wrangler deploy
 
 ### 推荐：连接 GitHub，push 即自动部署（Workers Builds）
 
-上面的步骤只需要做一次「建 KV + 填 id」。之后把目录推到一个 GitHub 仓库（private 也行），让 Cloudflare 自己在每次 push 时跑 `npx wrangler deploy`：
+先建 KV 并填好 id（只需一次），再把目录推到一个 GitHub 仓库（private 也行，建议就叫 `super-checkin-cf`），之后 Cloudflare 会在每次 push 到 `main` 时自己跑 `npx wrangler deploy`。下面的菜单路径按 Cloudflare 控制台 2026-11 的文档整理，面板改版时以实际文案为准：
 
-1. 先建 KV：Workers & Pages → KV → Create a namespace（名字随意，比如 `super-checkin-cf`），把 Namespace ID 填进 `wrangler.toml` 的 `id = "..."` 并提交推送（**ID 只是标识符，不是机密**，可以进仓库）
-2. Workers & Pages → Create → Workers → **Import a repository / Connect to Git**（新面板文案可能是 "Deploy with Git"），授权并选中该仓库
-3. 构建配置：Root directory `/`，Build command `npm install`，Deploy command `npx wrangler deploy`，Production branch `main` → Save and Deploy
-4. 首次部署完成后：Worker → Settings → Variables and Secrets → 添加 **Secret** `ACCESS_PASSWORD`（可选 `SESSION_SECRET`、`TOKEN_KEY`）。**Secret 挂在 Worker 上，不在仓库里，重新部署不会丢**
-5. 访问 `https://super-checkin-cf.<子域>.workers.dev/api/health`，应看到 `"auth":"password","has_kv":true`（若仍是 `"auth":"open"` 说明 Secret 没加上，处于演示模式）
+1. **建 KV**：打开 Workers KV 页面 `https://dash.cloudflare.com/<你的账号ID>/workers/kv/namespaces`（左侧菜单一般在 Storage & Databases → KV）→ **Create instance** → 名字随意（比如 `super-checkin-cf`）→ Create。把 Namespace ID 填进 `wrangler.toml` 的 `id = "..."` 并提交推送。**ID 只是标识符，不是机密**，可以进仓库
+2. **连接仓库**：Workers & Pages → **Create application** → 选 **GitHub** → 首次会跳到 GitHub 授权（可以只授权这一个仓库）→ 在列表里选中该仓库
+3. **构建配置**：Branch 选 `main`（默认），Root directory 留空（仓库根目录），Build command `npm install`，Deploy command `npx wrangler deploy`（默认值）→ **Save and Deploy**
+   - Worker 名字来自 `wrangler.toml` 的 `name`（`super-checkin-cf`）。文档明确要求控制台里的 Worker 名与配置文件一致，否则构建失败，所以界面上不要改名
+4. **加口令**：Worker → Settings → **Variables and Secrets** → Add → 类型选 **Secret** → 名称 `ACCESS_PASSWORD` → 填你定的长口令 → **Deploy**。可选的 `SESSION_SECRET`、`TOKEN_KEY` 也加在这里
+   - ⚠️ 是 **Settings → Variables and Secrets**（Worker 运行时读得到），不是 **Settings → Build → Build variables and secrets**（那只给构建命令用）
+5. **（建议）关掉预览构建**：Settings → Build → Branch control → 取消勾选 **Enable Preview Builds**。否则往非 `main` 分支推代码时会额外部署一份预览版本
+6. **验证**：访问 `https://super-checkin-cf.<子域>.workers.dev/api/health`，应看到 `"auth":"password","has_kv":true`（若仍是 `"auth":"open"` 说明 Secret 没加上，处于演示模式）
 
-之后每次 `git push origin main` 自动构建发布，构建日志在 Worker 页面的 **View build** 里。仓库里的 `.github/workflows/ci.yml` 只是 GitHub 侧的测试，与 Cloudflare 的构建互不影响。
+之后每次 `git push origin main` 自动构建发布，构建日志在 Worker 的 Deployments 页面底部 **View build history**。仓库里的 `.github/workflows/ci.yml` 只是 GitHub 侧的测试，与 Cloudflare 的构建互不影响。
 
 > 如果第一次构建报 KV 相关错误，多半是 `wrangler.toml` 里还是占位符 `<FILL-IN-KV-NAMESPACE-ID>`——填好真实 id 再 push 一次。
 
@@ -154,7 +157,7 @@ node test/dev-server.mjs --no-worker             # 模拟「只传了静态文�
 
 | 现象 | 原因 / 处理 |
 | --- | --- |
-| 页面顶部黄色「演示模式」条 | 没配 `ACCESS_PASSWORD` 或没绑 `CHECKIN_KV`。配好后重新 `npx wrangler deploy` |
+| 页面顶部黄色「演示模式」条 | 没配 `ACCESS_PASSWORD` 或没绑 `CHECKIN_KV`。按上面「加口令」在 Settings → Variables and Secrets 添加后点 Deploy；本地部署则 `npx wrangler secret put ACCESS_PASSWORD` |
 | 页面顶部「静态托管模式」条 | 只有静态文件、Worker 没部署（例如把 `public/` 单独传到了 Pages）。按上面步骤部署 Worker |
 | 登录提示「口令错误」 | `ACCESS_PASSWORD` 不对。`wrangler secret put` 会自动发布新版本；在 Dashboard 里改 Secret 记得点 Deploy |
 | 「未登录或会话已过期」 | Cookie 过期（7 天）或在别处点了退出登录。重新登录 |
