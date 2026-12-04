@@ -1,5 +1,5 @@
 # 超级签到助手 · Cloudflare Workers 版
-# 部署：npx wrangler deploy（首次部署前请先填好下面的 KV id，并设置 ACCESS_PASSWORD）
+# 部署：npx wrangler deploy（KV id 已填好；首次部署后记得设置 ACCESS_PASSWORD）
 
 name = "super-checkin-cf"
 main = "src/index.js"
@@ -14,7 +14,7 @@ binding = "ASSETS"
 # id 来自：npx wrangler kv namespace create CHECKIN_KV
 [[kv_namespaces]]
 binding = "CHECKIN_KV"
-id = "<FILL-IN-KV-NAMESPACE-ID>"
+id = "f463aa875b9b4c03aeae553638199e82"
 
 # 时区（定时按这个时区计算）
 [vars]
