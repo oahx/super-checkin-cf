@@ -1,0 +1,30 @@
+# 超级签到助手 · Cloudflare Workers 版
+# 部署：npx wrangler deploy（首次部署前请先填好下面的 KV id，并设置 ACCESS_PASSWORD）
+
+name = "super-checkin-cf"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# 静态页面（public/）。/api/* 不对应任何文件，所以会落到 Worker 处理
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# 键值存储：凭证密文 / 定时设置 / 运行记录 / 登录限速计数
+# id 来自：npx wrangler kv namespace create CHECKIN_KV
+[[kv_namespaces]]
+binding = "CHECKIN_KV"
+id = "<FILL-IN-KV-NAMESPACE-ID>"
+
+# 时区（定时按这个时区计算）
+[vars]
+TZ_NAME = "Asia/Shanghai"
+
+# 每 5 分钟检查一次是否到点；到点后 15 分钟内执行一轮，已执行的时间点会去重
+[triggers]
+crons = ["*/5 * * * *"]
+
+# 机密不要写在这里：
+#   npx wrangler secret put ACCESS_PASSWORD   # 访问口令（必填，否则是演示模式）
+#   npx wrangler secret put SESSION_SECRET   # 可选，会话签名密钥（缺省从口令派生）
+#   npx wrangler secret put TOKEN_KEY        # 可选，凭证加密密钥（缺省从口令派生）

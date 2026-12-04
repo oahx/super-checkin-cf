@@ -1,0 +1,21 @@
+{
+  "name": "super-checkin-cf",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "超级签到助手 · Cloudflare Workers 版：WorkBuddy / TRAE / Qoder 自动签到（复刻自 codeDDW/super-checkin）",
+  "scripts": {
+    "dev": "node test/dev-server.mjs",
+    "dev:wrangler": "wrangler dev",
+    "test": "node test/run.mjs && node test/static-check.mjs",
+    "test:e2e": "node test/e2e.mjs",
+    "check": "node test/run.mjs && node test/static-check.mjs && node test/e2e.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

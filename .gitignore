@@ -1,0 +1,10 @@
+# wrangler / 依赖
+.wrangler/
+node_modules/
+
+# 本地机密与本地 KV 快照
+.dev.vars
+.dev-kv.json
+
+# e2e 截图
+test/screenshots/

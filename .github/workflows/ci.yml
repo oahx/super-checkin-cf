@@ -1,0 +1,18 @@
+# 每次 push / PR 跑后端测试 + 静态守门（零依赖，不联网）。
+# e2e 需要本机 Chrome，不在这里跑：npm run test:e2e
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions: contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node test/run.mjs
+      - run: node test/static-check.mjs

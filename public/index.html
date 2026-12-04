@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>超级签到助手 · Cloudflare 版</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <h1>超级签到助手</h1>
+      <span class="badge">Cloudflare 版</span>
+    </div>
+    <div class="actions hidden" id="actions">
+      <button id="settings" type="button">定时设置</button>
+      <button id="refresh" type="button">刷新状态</button>
+      <button id="all" class="primary" type="button">一键全部签到</button>
+      <button id="logout" class="danger hidden" type="button">退出登录</button>
+    </div>
+  </header>
+
+  <div id="banner" class="demo-banner" role="status"></div>
+
+  <div id="loginCard" class="card login hidden">
+    <h2>需要登录</h2>
+    <div class="sub">这个面板受访问口令保护，请输入部署时设置的 <code>ACCESS_PASSWORD</code>。</div>
+    <form id="loginForm">
+      <input id="password" type="password" autocomplete="current-password" placeholder="访问口令" maxlength="256" required>
+      <button id="loginBtn" class="primary" type="submit">登录</button>
+    </form>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <div id="main" class="hidden">
+    <div class="grid" id="grid"></div>
+
+    <h2>定时任务</h2>
+    <div class="card schedule">
+      <div id="schedule"></div>
+      <div id="runs"></div>
+    </div>
+
+    <h2>运行日志</h2>
+    <div id="log"></div>
+
+    <div class="note">
+      <b>安全说明</b>：这个页面部署在你自己的 Cloudflare 账号里。凭证保存前会先校验，再以 AES-GCM 加密存入你的 KV；
+      浏览器只与同源的 <code>/api/*</code> 通信，不加载任何第三方脚本。签到与查询由 Worker 直接发往各平台官方接口。<br>
+      「选择文件」读取的客户端文件只在本浏览器内解析，不会上传。各平台均为非官方接口，随时可能变动；请勿把访问口令告诉他人。
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="mask"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<script src="/app.js" defer></script>
+</body>
+</html>
